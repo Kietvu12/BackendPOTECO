@@ -60,7 +60,10 @@ BEGIN
     SELECT count(*) INTO v_so_cot
       FROM cot WHERE tuyen_id = p_tuyen_id AND xoa_luc IS NULL;
 
-    v_chieu_dai := fn_chieu_dai_tuyen_m(p_tuyen_id);
+    -- Chieu dai bao cao = chieu dai toa do × (1 + % lech / 100). Mac dinh 3% khi chua chia se.
+    SELECT round(fn_chieu_dai_tuyen_m(p_tuyen_id) * (1 + coalesce(t.phan_tram_lech, 3) / 100.0), 2)
+      INTO v_chieu_dai
+      FROM tuyen t WHERE t.id = p_tuyen_id;
 
     SELECT l.he_so_n INTO v_n
       FROM tuyen t JOIN dm_loai_cong_trinh l ON l.id = t.loai_cong_trinh_id

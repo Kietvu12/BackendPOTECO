@@ -55,10 +55,7 @@ async function xuatTuyen(req, tuyenId) {
     ['Số cột', t.so_cot],
     ['Chiều dài tuyến (m)', t.chieu_dai_tuyen_m],
     ['Chiều dài cáp (m) = chiều dài tuyến × n', t.chieu_dai_cap_m],
-    ['% lệch Bắc', t.phan_tram_lech_bac != null ? Number(t.phan_tram_lech_bac) : 0],
-    ['% lệch Nam', t.phan_tram_lech_nam != null ? Number(t.phan_tram_lech_nam) : 0],
-    ['% lệch Đông', t.phan_tram_lech_dong != null ? Number(t.phan_tram_lech_dong) : 0],
-    ['% lệch Tây', t.phan_tram_lech_tay != null ? Number(t.phan_tram_lech_tay) : 0],
+    ['% lệch', t.phan_tram_lech != null ? Number(t.phan_tram_lech) : 3],
     ['Phiên bản hiện tại', t.phien_ban_hien_tai],
     ['Hoàn thiện lúc', dinhDangGio(t.hoan_thien_luc)],
   ]

@@ -16,22 +16,18 @@ const gio = z.string().datetime({ offset: true })
 const gps = z.object({ kinh_do: kinhDo, vi_do: viDo, do_chinh_xac_m: z.number().min(0).max(100000).optional() }).strict()
 const dauVet = { thoi_gian_thiet_bi: gio.optional(), gps: gps.optional() }
 
-/** % lệch theo hướng; bỏ trống / không gửi → 0 khi tạo, không đổi khi sửa (undefined). */
+/** % lệch chiều dài; bỏ trống / không gửi → 3 khi tạo, không đổi khi sửa (undefined). */
 const phanTramLech = z.preprocess(v => {
   if (v === undefined) return undefined
-  if (v === null || v === '') return 0
+  if (v === null || v === '') return 3
   if (typeof v === 'string') {
     const n = Number(v.trim().replace(',', '.').replace(/%$/, ''))
     return Number.isFinite(n) ? n : v
   }
   return v
 }, z.number().min(0).max(100))
-const phanTramLechTuyChon = phanTramLech.optional()
 const truongLech = {
-  phan_tram_lech_bac: phanTramLechTuyChon,
-  phan_tram_lech_nam: phanTramLechTuyChon,
-  phan_tram_lech_dong: phanTramLechTuyChon,
-  phan_tram_lech_tay: phanTramLechTuyChon,
+  phan_tram_lech: phanTramLech.optional(),
 }
 
 const duongSchema = z.object({
@@ -50,7 +46,7 @@ dang({
   method: 'get', path: '/tuyen', quyen: 'tuyen.xem', nhom: NHOM,
   tom_tat: 'Danh sách tuyến trong phạm vi được xem',
   tham_so: 'Query: trang, so_luong, tao_boi (id nhân viên), du_an_id, trang_thai (dang_khao_sat|hoan_thien), q (tên tuyến)',
-  ket_qua: 'Phân trang { du_lieu, phan_trang }; mỗi tuyến có so_cot, chieu_dai_tuyen_m, he_so_n, chieu_dai_cap_m, phan_tram_lech_*, phien_ban_hien_tai',
+  ket_qua: 'Phân trang { du_lieu, phan_trang }; mỗi tuyến có so_cot, chieu_dai_tuyen_m, he_so_n, chieu_dai_cap_m, phan_tram_lech, phien_ban_hien_tai',
   xuLy: async (req, res) => res.json(await tuyenSv.danhSach(req, req.query)),
 })
 
@@ -66,9 +62,9 @@ const tuyenTao = z.object({
 dang({
   method: 'post', path: '/tuyen', quyen: 'tuyen.tao', nhom: NHOM,
   tom_tat: 'Tạo tuyến rỗng',
-  tham_so: 'Body: ten_tuyen, du_an_id, loai_cong_trinh_id, nguon_tao (android|web), phan_tram_lech_bac|nam|dong|tay (0–100, mặc định 0), thoi_gian_thiet_bi, gps',
+  tham_so: 'Body: ten_tuyen, du_an_id, loai_cong_trinh_id, nguon_tao (android|web), phan_tram_lech (0–100, mặc định 3), thoi_gian_thiet_bi, gps',
   ket_qua: '201 + tuyến',
-  ghi_chu: 'Tiền tố "T_" ở đầu tên bị bỏ. Tên không phân biệt hoa thường và phải duy nhất trong cùng dự án (409). Chưa có phiên bản cho đến khi gọi POST /tuyen/:id/luu. % lệch theo hướng không gửi thì = 0.',
+  ghi_chu: 'Tiền tố "T_" ở đầu tên bị bỏ. Tên không phân biệt hoa thường và phải duy nhất trong cùng dự án (409). Chưa có phiên bản cho đến khi gọi POST /tuyen/:id/luu. % lệch không gửi thì = 3 và kéo dài chiều dài tuyến.',
   xuLy: async (req, res) => res.status(201).json(await tuyenSv.tao(req, phanTich(tuyenTao, req.body))),
 })
 
@@ -108,9 +104,9 @@ const tuyenSua = z.object({
 
 dang({
   method: 'patch', path: '/tuyen/:id', quyen: 'tuyen.sua', nhom: NHOM,
-  tom_tat: 'Sửa tên, dự án, loại công trình, % lệch theo hướng của tuyến',
-  tham_so: 'Body: ten_tuyen, du_an_id, loai_cong_trinh_id, phan_tram_lech_bac|nam|dong|tay',
-  ghi_chu: 'Đổi loại công trình tính lại hệ số n và chiều dài cáp = chiều dài tuyến × n ngay (chưa tạo phiên bản). % lệch không gửi thì giữ nguyên.',
+  tom_tat: 'Sửa tên, dự án, loại công trình, % lệch chiều dài của tuyến',
+  tham_so: 'Body: ten_tuyen, du_an_id, loai_cong_trinh_id, phan_tram_lech',
+  ghi_chu: 'Đổi loại công trình hoặc % lệch tính lại chiều dài tuyến và chiều dài cáp ngay (chưa tạo phiên bản). % lệch không gửi thì giữ nguyên. Mặc định 3.',
   xuLy: async (req, res) => res.json(await tuyenSv.suaThongTin(req, layId(req), phanTich(tuyenSua, req.body))),
 })
 
