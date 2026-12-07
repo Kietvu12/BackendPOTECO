@@ -165,6 +165,14 @@ SELECT 'he_thong', '!', 'Hệ thống (dữ liệu di chuyển)', v.id, false
    AND NOT EXISTS (SELECT 1 FROM tai_khoan t WHERE lower(t.ten_dang_nhap) = 'he_thong');
 
 -- ---------------------------------------------------------------------
+-- Ma cot goi y (o Ma cot tren Android)
+-- ---------------------------------------------------------------------
+INSERT INTO dm_ma_cot (ma, ten, thu_tu) VALUES
+    ('VT', 'Cột viễn thông', 1),
+    ('ĐL', 'Cột điện lực', 2)
+ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------
 -- Cau hinh he thong
 -- ---------------------------------------------------------------------
 INSERT INTO cau_hinh_he_thong (khoa, gia_tri, mo_ta) VALUES

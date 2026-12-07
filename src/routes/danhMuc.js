@@ -9,9 +9,9 @@ const NHOM = 'Danh mục'
 
 dang({
   method: 'get', path: '/danh-muc', quyen: 'danh_muc.xem', nhom: NHOM,
-  tom_tat: 'Toàn bộ danh mục cho ứng dụng (loại cột, vật tư, bể cáp, phụ kiện, chiều cao, giá trị đơn giản, loại công trình)',
+  tom_tat: 'Toàn bộ danh mục cho ứng dụng (loại cột, vật tư, bể cáp, phụ kiện, mã cột gợi ý, chiều cao, giá trị đơn giản, loại công trình)',
   tham_so: 'Query: chi_hoat_dong=1 chỉ lấy mục đang dùng',
-  ket_qua: '{ loai_cot, vat_tu, be_cap, phu_kien, chieu_cao, gia_tri: { <nhom>: [...] }, loai_cong_trinh }',
+  ket_qua: '{ loai_cot, vat_tu, be_cap, phu_kien, ma_cot, chieu_cao, gia_tri: { <nhom>: [...] }, loai_cong_trinh }',
   ghi_chu: 'Bộ nhớ đệm phía máy chủ 60 giây (danh mục sửa hiếm).',
   xuLy: async (req, res) => {
     const { duLieu } = await danhMuc.lay()
@@ -19,6 +19,7 @@ dang({
     const loc = (ds) => ds.filter(x => x.hoat_dong)
     res.json({
       loai_cot: loc(duLieu.loai_cot), vat_tu: loc(duLieu.vat_tu), be_cap: loc(duLieu.be_cap), phu_kien: loc(duLieu.phu_kien),
+      ma_cot: loc(duLieu.ma_cot || []),
       chieu_cao: loc(duLieu.chieu_cao),
       gia_tri: Object.fromEntries(Object.entries(duLieu.gia_tri).map(([k, v]) => [k, loc(v)])),
       loai_cong_trinh: loc(duLieu.loai_cong_trinh),
@@ -102,6 +103,7 @@ const DANH_MUC = {
   'vat-tu': { bang: 'dm_vat_tu', khoa: 'ma', tao: { ma: ma30, hien_trang_ap_dung: z.enum(['tm', 'cs', 'ca_hai']), ...tuyChon }, sua: ['ten', 'icon_key', 'ghi_chu', 'thu_tu', 'hoat_dong'] },
   'be-cap': { bang: 'dm_be_cap', khoa: 'ma', tao: { ma: ma30, hien_trang: htHai, ...tuyChon }, sua: ['ten', 'icon_key', 'ghi_chu', 'thu_tu', 'hoat_dong'] },
   'phu-kien': { bang: 'dm_phu_kien_cot', khoa: 'ma', tao: { ma: ma30, ...tuyChon }, sua: ['ten', 'icon_key', 'ghi_chu', 'thu_tu', 'hoat_dong'] },
+  'ma-cot': { bang: 'dm_ma_cot', khoa: 'ma', tao: { ma: z.string().trim().regex(/^[^\s]{1,30}$/, '1-30 ký tự, không có khoảng trắng'), ten: tuyChon.ten, ghi_chu: tuyChon.ghi_chu, thu_tu: tuyChon.thu_tu }, sua: ['ten', 'ghi_chu', 'thu_tu', 'hoat_dong'] },
   'chieu-cao': {
     bang: 'dm_chieu_cao_cot', khoa: 'gia_tri_m',
     tao: { gia_tri_m: z.number().positive().max(99.9), ten: z.string().trim().min(1).max(10), thu_tu: z.number().int().min(0).max(32000).optional() },
@@ -117,7 +119,7 @@ function cauHinh(req) {
 
 dang({
   method: 'post', path: '/danh-muc/:loai', quyen: 'danh_muc.sua', nhom: NHOM,
-  tom_tat: 'Thêm mục danh mục. :loai = loai-cot | vat-tu | be-cap | phu-kien | chieu-cao | gia-tri',
+  tom_tat: 'Thêm mục danh mục. :loai = loai-cot | vat-tu | be-cap | phu-kien | ma-cot | chieu-cao | gia-tri',
   tham_so: 'Body theo loại. loai-cot: ma, hien_trang (tm|cs), ten...; vat-tu: ma, hien_trang_ap_dung (tm|cs|ca_hai); be-cap: ma, hien_trang; phu-kien: ma; chieu-cao: gia_tri_m, ten; gia-tri: nhom, ma, ten',
   ghi_chu: 'Không xoá cứng: tắt bằng PATCH hoat_dong=false để dữ liệu cũ vẫn đọc được.',
   xuLy: async (req, res) => {
@@ -165,7 +167,7 @@ dang({
 
 dang({
   method: 'patch', path: '/danh-muc/:loai/:ma', quyen: 'danh_muc.sua', nhom: NHOM,
-  tom_tat: 'Sửa hoặc tắt mục danh mục. :loai = loai-cot | vat-tu | be-cap | phu-kien | chieu-cao; :ma là mã (chiều cao: số mét)',
+  tom_tat: 'Sửa hoặc tắt mục danh mục. :loai = loai-cot | vat-tu | be-cap | phu-kien | ma-cot | chieu-cao; :ma là mã (chiều cao: số mét)',
   tham_so: 'Body: ten, icon_key, ghi_chu, thu_tu, hoat_dong (chiều cao chỉ có ten, thu_tu, hoat_dong)',
   ghi_chu: 'Không đổi mã và hiện trạng của mục đã có.',
   xuLy: async (req, res) => {

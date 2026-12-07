@@ -14,11 +14,16 @@ async function tai(q = db) {
   const chay = q === db
     ? (ds) => Promise.all(ds.map(f => f()))
     : async (ds) => { const kq = []; for (const x of ds) kq.push(await x()); return kq }
-  const [loaiCot, vatTu, beCap, phuKien, chieuCao, giaTri, loaiCongTrinh] = await chay([
+  const [loaiCot, vatTu, beCap, phuKien, maCot, chieuCao, giaTri, loaiCongTrinh] = await chay([
     () => q.query('SELECT ma, hien_trang, ten, icon_key, thu_tu, hoat_dong, ghi_chu FROM dm_loai_cot ORDER BY thu_tu, ma'),
     () => q.query('SELECT ma, hien_trang_ap_dung, ten, icon_key, thu_tu, hoat_dong, ghi_chu FROM dm_vat_tu ORDER BY thu_tu, ma'),
     () => q.query('SELECT ma, hien_trang, ten, icon_key, thu_tu, hoat_dong, ghi_chu FROM dm_be_cap ORDER BY thu_tu, ma'),
     () => q.query('SELECT ma, ten, icon_key, thu_tu, hoat_dong, ghi_chu FROM dm_phu_kien_cot ORDER BY thu_tu, ma'),
+    () => q.query('SELECT ma, ten, thu_tu, hoat_dong, ghi_chu FROM dm_ma_cot ORDER BY thu_tu, ma').catch(e => {
+      // Chua chay migration 07 thi van tra danh muc cu, khong lam hong /danh-muc.
+      if (e && e.code === '42P01') return { rows: [] }
+      throw e
+    }),
     () => q.query('SELECT gia_tri_m, ten, thu_tu, hoat_dong FROM dm_chieu_cao_cot ORDER BY thu_tu, gia_tri_m'),
     () => q.query('SELECT nhom, ma, ten, thu_tu, hoat_dong FROM dm_gia_tri ORDER BY nhom, thu_tu, ma'),
     () => q.query('SELECT id, ma, ten, he_so_n, hoat_dong, cap_nhat_boi, cap_nhat_luc FROM dm_loai_cong_trinh ORDER BY ma'),
@@ -30,6 +35,7 @@ async function tai(q = db) {
     vat_tu: vatTu.rows,
     be_cap: beCap.rows,
     phu_kien: phuKien.rows,
+    ma_cot: maCot.rows,
     chieu_cao: chieuCao.rows,
     gia_tri: nhomGiaTri,
     loai_cong_trinh: loaiCongTrinh.rows,
@@ -40,6 +46,7 @@ async function tai(q = db) {
     vat_tu: tra(duLieu.vat_tu, 'ma'),
     be_cap: tra(duLieu.be_cap, 'ma'),
     phu_kien: tra(duLieu.phu_kien, 'ma'),
+    ma_cot: tra(duLieu.ma_cot, 'ma'),
     chieu_cao: tra(duLieu.chieu_cao, 'gia_tri_m'),
     gia_tri: Object.fromEntries(Object.entries(nhomGiaTri).map(([n, rows]) => [n, tra(rows, 'ma')])),
   }

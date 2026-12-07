@@ -142,6 +142,14 @@ CREATE TABLE dm_phu_kien_cot (
     ghi_chu             text
 );
 
+CREATE TABLE dm_ma_cot (
+    ma                  varchar(30) PRIMARY KEY CHECK (ma !~ '\s'),
+    ten                 varchar(150),
+    thu_tu              smallint    NOT NULL DEFAULT 0,
+    hoat_dong           boolean     NOT NULL DEFAULT true,
+    ghi_chu             text
+);
+
 -- Hang muc IV.2: danh muc loai cong trinh va he so n
 CREATE TABLE dm_loai_cong_trinh (
     id                  smallint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
